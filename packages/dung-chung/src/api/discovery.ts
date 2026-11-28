@@ -210,6 +210,8 @@ export interface PublicHeritageDetail {
   localization?: Localization | null;
   /** Di sản có tóm tắt tiếng Việt đã duyệt (bật nút "Tóm tắt" và "Nghe"). */
   hasSummary?: boolean;
+  /** Thuyết minh tạo sẵn đọc toàn bộ nội dung (chỉ tiếng Việt); không có thì phần Nghe chỉ có bản tóm tắt. */
+  contentNarration?: PublicNarration | null;
   /** Di sản có mô hình 3D đang hiển thị: bật nút "Xem 3D" (miễn phí, không cần đăng nhập). Dữ liệu trình xem lấy ở `model`. */
   hasModel?: boolean;
 }
