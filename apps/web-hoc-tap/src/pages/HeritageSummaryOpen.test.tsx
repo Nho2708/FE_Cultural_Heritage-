@@ -57,4 +57,32 @@ describe('hộp thoại tóm tắt', () => {
     const dialog = await screen.findByRole('dialog', { name: 'TÓM TẮT VÀ THUYẾT MINH' });
     expect(await within(dialog).findByText(SUMMARY_TEXT)).toBeInTheDocument();
   });
+
+  it('có thuyết minh toàn bộ nội dung thì phần Nghe mặc định đọc toàn bài và vẫn chọn được tóm tắt', async () => {
+    mockApi(
+      publicApi({
+        [`/public/heritages/${HUE.slug}`]: () =>
+          envelope(200, {
+            data: detailOf({
+              hasSummary: true,
+              contentNarration: { audioUrl: '/files/thuyet-minh/a.mp3', durationMs: 4000, voice: 'vieneu-mai-anh', sentences: [{ text: 'Câu mở đầu của toàn bài.', startMs: 0, endMs: 3000 }] },
+            }),
+          }),
+        [`/public/heritages/${HUE.slug}/summary`]: () => envelope(200, { data: summary }),
+      }),
+    );
+    renderApp(`/di-san/${HUE.slug}`);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Nghe' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'TÓM TẮT VÀ THUYẾT MINH' });
+    expect(await within(dialog).findByText('Câu mở đầu của toàn bài.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Toàn bài' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Tóm tắt' }));
+
+    expect(within(dialog).queryByText('Câu mở đầu của toàn bài.')).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/Kinh thành Huế khởi công/)).toBeInTheDocument();
+  });
 });
