@@ -62,7 +62,8 @@ const SOURCE_SLUG = slugMap<QuestionSource>({ MANUAL: 'tu-tao', AI: 'ai' });
 const STATUS_SLUG = slugMap<QuestionReviewStatus>({ PENDING: 'cho-duyet', APPROVED: 'da-duyet', REJECTED: 'bi-loai' });
 
 const TYPE_OPTIONS = [{ value: '', label: 'Tất cả dạng câu' }, ...QUESTION_TYPES.map((t) => ({ value: TYPE_SLUG.toSlug(t), label: QUESTION_TYPE_LABEL[t] }))];
-const LEVEL_OPTIONS = [{ value: '', label: 'Tất cả cấp' }, ...[1, 2, 3].map((l) => ({ value: String(l), label: `Cấp ${l}` }))];
+// Hệ thống chỉ phục vụ cấp 2 và cấp 3 nên bộ lọc không có cấp 1.
+const LEVEL_OPTIONS = [{ value: '', label: 'Tất cả cấp' }, ...[2, 3].map((l) => ({ value: String(l), label: `Cấp ${l}` }))];
 const DIFFICULTY_OPTIONS = [{ value: '', label: 'Tất cả độ khó' }, ...DIFFICULTIES.map((d) => ({ value: DIFFICULTY_SLUG.toSlug(d), label: DIFFICULTY_LABEL[d] }))];
 const SOURCE_OPTIONS = [
   { value: '', label: 'Mọi nguồn' },

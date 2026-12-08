@@ -22,7 +22,8 @@ const TAB_ITEMS = [
   { id: 'da-tu-choi' as const, label: 'Đã từ chối' },
 ];
 const TAB_SLUG = slugMap<LessonSampleStatus>({ PENDING: 'cho-duyet', APPROVED: 'trong-thu-vien', REJECTED: 'da-tu-choi' });
-const LEVEL_OPTIONS = [{ value: '', label: 'Tất cả cấp' }, ...[1, 2, 3].map((l) => ({ value: String(l), label: `Cấp ${l}` }))];
+// Hệ thống chỉ phục vụ cấp 2 và cấp 3 nên bộ lọc không có cấp 1.
+const LEVEL_OPTIONS = [{ value: '', label: 'Tất cả cấp' }, ...[2, 3].map((l) => ({ value: String(l), label: `Cấp ${l}` }))];
 const EMPTY: Record<TabId, string> = {
   'cho-duyet': 'Không có bài mẫu nào đang chờ duyệt.',
   'trong-thu-vien': 'Thư viện chưa có bài mẫu nào.',

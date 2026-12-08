@@ -87,9 +87,11 @@ Trạng thái bài kiểm tra với riêng em: Chưa mở · Đang mở · Em đ
   lưu bài đang ở thư viện thì nhắc bài sẽ chờ duyệt lại. Bài học của tôi có nhãn trạng thái thư viện.
 - Giáo viên: trang "Thư viện bài mẫu" `/giao-vien/thu-vien-bai-mau` (lọc theo cấp, khối, di sản, từ khóa, sắp xếp; xem trước chỉ đọc; "Dùng cho lớp…" chép kèm bài kiểm tra được,
   rồi mở bài Nháp mới kèm câu lưu ý).
+- Quản trị trường: trang "Thư viện bài mẫu" `/truong/thu-vien-bai-mau`, cùng trang của giáo viên với `audience="school"` (`GET /org/lesson-library`): lọc, xem trước chỉ đọc,
+  không có "Dùng cho lớp…", không lọc theo chủ đề, không gọi hạn mức AI. Bộ lọc của cả hai chỉ có cấp 2, cấp 3 và khối 6-12.
 - Quản trị hệ thống: trang "Thư viện bài mẫu" `/quan-tri/thu-vien-bai-mau` (ba tab Chờ duyệt, Trong thư viện, Đã từ chối; xem trước; Duyệt; Từ chối hoặc Gỡ khỏi thư viện bắt buộc lý do).
 - Mã: `lib/api/libraryEndpoints.ts`, `components/lesson/` (`LibraryPreviewDialog`, `UseSampleDialog`, `SampleReviewDialogs`, `sampleNotice.ts`), `pages/teacher/LessonLibraryPage`,
-  `pages/admin/LessonLibraryReviewPage`. Kiểm thử: `LessonLibraryPage.test.tsx`, `LessonLibraryReviewPage.test.tsx`, `LessonEditorRewriteAndLibrary.test.tsx`.
+  `pages/admin/LessonLibraryReviewPage`. Kiểm thử: `LessonLibraryPage.test.tsx`, `SchoolLessonLibraryPage.test.tsx`, `LessonLibraryReviewPage.test.tsx`, `LessonEditorRewriteAndLibrary.test.tsx`.
 
 ### Chủ đề chương trình (bản gọn)
 
@@ -98,7 +100,7 @@ Trạng thái bài kiểm tra với riêng em: Chưa mở · Đang mở · Em đ
   (`localProvince`) nhắc chọn tỉnh, thành phố của trường và giữ danh sách thường; khối không có chủ đề (hoặc chưa tải được) thì ẩn ô. Đổi lớp ở bước một thì bỏ chủ đề đã chọn.
 - Soạn bài học: nhãn "Chủ đề chương trình" dưới ô Lớp (`TopicLabels.tsx`, từ `curriculumTopics` của chi tiết bài; ẩn khi rỗng). Thư viện bài mẫu của giáo viên: nhãn trên thẻ và
   bộ lọc chủ đề (chỉ hiện khi đã chọn khối có chủ đề; `?chu-de=`, gửi `topicId`; đổi khối thì bỏ chủ đề).
-- Quản trị hệ thống: trang "Chủ đề chương trình" `/quan-tri/chu-de-chuong-trinh` và trang con quản lý di sản của chủ đề; trang Biên tập di sản hiện nhãn chủ đề chỉ đọc kèm lối sang trang này.
+- Quản trị hệ thống: trang "Chủ đề chương trình" `/quan-tri/chu-de-chuong-trinh` (lọc và thêm chủ đề chỉ khối 6-12; chủ đề lớp 4, 5 của tiểu học đã bỏ khỏi dữ liệu) và trang con quản lý di sản của chủ đề; trang Biên tập di sản hiện nhãn chủ đề chỉ đọc kèm lối sang trang này.
 - Mã: `lib/api/curriculumEndpoints.ts`, `packages/dung-chung/src/api/curriculum.ts` (kiểu dữ liệu), `SelectField` có nhóm (`group` của mục), `components/curriculum/` (`topicForm`,
   `CurriculumTopicFormDialog`), `pages/admin/CurriculumTopicsPage`, `CurriculumTopicHeritagesPage`. Kiểm thử: `CreateLessonTopics.test.tsx`, `LessonEditorTopics.test.tsx`,
   `LessonLibraryTopics.test.tsx`, `CurriculumTopicsPage.test.tsx`, `CurriculumTopicHeritagesPage.test.tsx`, `HeritageEditorTopics.test.tsx`, `topicForm.test.ts`.

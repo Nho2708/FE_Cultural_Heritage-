@@ -77,6 +77,7 @@ const BUILT: Partial<Record<ScreenKey, ReactNode>> = {
   lessons: <LessonsPage />,
   lessonEditor: <LessonEditorPage />,
   lessonLibrary: <LessonLibraryPage />,
+  schoolLessonLibrary: <LessonLibraryPage audience="school" />,
   lessonLibraryReview: <LessonLibraryReviewPage />,
   questionBank: <QuestionBankPage />,
   aiQuestions: <AiQuestionsPage />,

@@ -6,6 +6,7 @@ import { adminCurriculumApi } from '../../lib/api/curriculumEndpoints';
 import {
   EMPTY_TOPIC,
   TOPIC_FIELDS,
+  TOPIC_GRADES,
   TOPIC_LIMITS,
   topicBody,
   topicValuesOf,
@@ -17,7 +18,7 @@ import {
 // Biểu mẫu chủ đề chương trình (hộp thoại): thêm chủ đề mới hoặc sửa chủ đề đã có. Chủ đề trùng (cùng khối, môn, chủ đề lớn, nội dung) máy chủ
 // từ chối 409 và câu đó hiện ngay trong hộp thoại. Chủ đề "Địa phương em" bật ô "Theo tỉnh, thành phố của trường": không gắn di sản cố định.
 
-const GRADE_OPTIONS = [{ value: '', label: 'Chọn khối' }, ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `Khối ${i + 1}` }))];
+const GRADE_OPTIONS = [{ value: '', label: 'Chọn khối' }, ...TOPIC_GRADES.map((g) => ({ value: String(g), label: `Khối ${g}` }))];
 
 interface CurriculumTopicFormDialogProps {
   /** Chủ đề đang sửa; không có thì là thêm mới. */

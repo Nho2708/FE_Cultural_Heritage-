@@ -26,7 +26,7 @@ import { AreaPage, PageHeader } from '../../components/layout/PageHeader';
 import { HeritageSelect } from '../../components/question/QuestionPickers';
 import { fileUrl } from '../../lib/fileUrl';
 import { lessonsApi } from '../../lib/api/lessonEndpoints';
-import { lessonLibraryApi } from '../../lib/api/libraryEndpoints';
+import { lessonLibraryApi, schoolLessonLibraryApi } from '../../lib/api/libraryEndpoints';
 import { queryKeys } from '../../lib/api/queryKeys';
 import { PAGE_SIZE, slugMap, useListParams } from '../../lib/listParams';
 
@@ -35,16 +35,32 @@ import { PAGE_SIZE, slugMap, useListParams } from '../../lib/listParams';
 // trích tóm tắt, số phần, số bài kiểm tra, người soạn và trường, số lượt dùng, nhãn "Bài của tôi". "Xem trước" mở bài như học sinh thấy (chỉ đọc);
 // "Dùng cho lớp…" tạo bài Nháp mới ở lớp đã chọn (chép kèm bài kiểm tra được) rồi chuyển tới trang Soạn bài học của bài mới.
 // Lọc theo chủ đề chương trình (theo khối đang lọc) và nhãn chủ đề trên thẻ. Bộ lọc nằm trên URL. Trường hết gói thì nút "Dùng cho lớp…" bị khóa.
+// Quản trị trường mở cùng trang ở khu /truong (`audience="school"`): cùng danh sách, bộ lọc và bản xem trước nhưng chỉ đọc, không có "Dùng cho lớp…"
+// (dùng bài cho lớp là việc của giáo viên) và không lọc theo chủ đề chương trình. Hệ thống chỉ phục vụ cấp 2 và cấp 3 nên bộ lọc chỉ có khối 6-12.
+
+/** Người xem thư viện: giáo viên (xem và dùng cho lớp) hoặc quản trị trường (chỉ xem để giới thiệu cho giáo viên). */
+export type LibraryAudience = 'teacher' | 'school';
 
 const SORT_SLUG = slugMap<LessonLibrarySort>({ newest: 'moi-nhat', popular: 'dung-nhieu' });
 const SORT_OPTIONS = [
   { value: '', label: 'Mới nhất' },
   { value: 'dung-nhieu', label: 'Dùng nhiều' },
 ];
-const LEVEL_OPTIONS = [{ value: '', label: 'Tất cả cấp' }, ...[1, 2, 3].map((l) => ({ value: String(l), label: `Cấp ${l}` }))];
-const GRADE_OPTIONS = [{ value: '', label: 'Tất cả khối' }, ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `Khối ${i + 1}` }))];
+const LEVEL_OPTIONS = [{ value: '', label: 'Tất cả cấp' }, ...[2, 3].map((l) => ({ value: String(l), label: `Cấp ${l}` }))];
+const GRADE_OPTIONS = [{ value: '', label: 'Tất cả khối' }, ...Array.from({ length: 7 }, (_, i) => ({ value: String(i + 6), label: `Khối ${i + 6}` }))];
 
-function SampleCard({ item, onPreview, onUse, planLocked }: { item: LessonLibraryItem; onPreview: () => void; onUse: () => void; planLocked: boolean }) {
+function SampleCard({
+  item,
+  onPreview,
+  onUse,
+  planLocked,
+}: {
+  item: LessonLibraryItem;
+  onPreview: () => void;
+  /** Không có khi quản trị trường xem: thẻ chỉ có "Xem trước". */
+  onUse?: () => void;
+  planLocked: boolean;
+}) {
   const title = item.title ?? 'Bài học chưa có tiêu đề';
   return (
     <li className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4" aria-label={title}>
@@ -85,16 +101,19 @@ function SampleCard({ item, onPreview, onUse, planLocked }: { item: LessonLibrar
           <Icon name="eye" size={16} />
           Xem trước
         </Button>
-        <Button size="sm" disabled={planLocked} aria-label={`Dùng "${title}" cho lớp`} onClick={onUse}>
-          <Icon name={planLocked ? 'lock' : 'copy'} size={16} />
-          Dùng cho lớp…
-        </Button>
+        {onUse && (
+          <Button size="sm" disabled={planLocked} aria-label={`Dùng "${title}" cho lớp`} onClick={onUse}>
+            <Icon name={planLocked ? 'lock' : 'copy'} size={16} />
+            Dùng cho lớp…
+          </Button>
+        )}
       </div>
     </li>
   );
 }
 
-export default function LessonLibraryPage() {
+export default function LessonLibraryPage({ audience = 'teacher' }: { audience?: LibraryAudience }) {
+  const school = audience === 'school';
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -118,15 +137,16 @@ export default function LessonLibraryPage() {
   };
 
   const list = useQuery({
-    queryKey: queryKeys.lessonLibraryList(filter),
-    queryFn: () => lessonLibraryApi.list(filter).then((r) => r.data),
+    queryKey: school ? queryKeys.schoolLessonLibraryList(filter) : queryKeys.lessonLibraryList(filter),
+    queryFn: () => (school ? schoolLessonLibraryApi : lessonLibraryApi).list(filter).then((r) => r.data),
     placeholderData: keepPreviousData,
   });
-  const quota = useQuery({ queryKey: queryKeys.aiQuota, queryFn: () => lessonsApi.aiQuota().then((r) => r.data) });
+  // Hạn mức và gói chỉ của giáo viên (nút "Dùng cho lớp…" khóa khi trường hết gói); quản trị trường không gọi.
+  const quota = useQuery({ queryKey: queryKeys.aiQuota, queryFn: () => lessonsApi.aiQuota().then((r) => r.data), enabled: !school });
   const planLocked = quota.data?.hasEffectivePlan === false;
-  // Chủ đề lọc được khi đã chọn một khối; khối không có chủ đề thì không hiện ô lọc.
-  const gradeTopics = useGradeTopics(grade ? Number(grade) : null);
-  const topics = grade ? (gradeTopics.data ?? []) : [];
+  // Chủ đề lọc được khi giáo viên đã chọn một khối; khối không có chủ đề thì không hiện ô lọc.
+  const gradeTopics = useGradeTopics(grade && !school ? Number(grade) : null);
+  const topics = grade && !school ? (gradeTopics.data ?? []) : [];
   const topicOptions = [
     { value: '', label: 'Tất cả chủ đề' },
     ...topics.map((t) => ({ value: String(t.id), label: topicOptionLabel(t), group: t.groupTitle })),
@@ -141,12 +161,14 @@ export default function LessonLibraryPage() {
 
   return (
     <AreaPage>
-      <PlanNotice quota={quota.data} />
+      {!school && <PlanNotice quota={quota.data} />}
       <PageHeader
         title="Thư viện bài mẫu"
         description={
           list.data
-            ? `${list.data.totalItems} bài mẫu đã được quản trị hệ thống duyệt. Xem trước rồi dùng cho lớp của thầy cô để khỏi soạn từ đầu; bài mới là bản nháp để thầy cô sửa tiếp.`
+            ? school
+              ? `${list.data.totalItems} bài mẫu cấp 2 và cấp 3 dùng chung cho mọi trường, đã được quản trị hệ thống duyệt. Giáo viên của trường mở Thư viện bài mẫu trong khu Giáo viên để dùng bài cho lớp của mình.`
+              : `${list.data.totalItems} bài mẫu đã được quản trị hệ thống duyệt. Xem trước rồi dùng cho lớp của thầy cô để khỏi soạn từ đầu; bài mới là bản nháp để thầy cô sửa tiếp.`
             : 'Bài hay của giáo viên các trường đã được quản trị hệ thống duyệt.'
         }
       />
@@ -204,14 +226,22 @@ export default function LessonLibraryPage() {
           />
         ) : (
           <EmptyState icon="cards" title="Thư viện chưa có bài mẫu nào.">
-            Bài mẫu xuất hiện sau khi giáo viên đề xuất bài đã xuất bản của mình và quản trị hệ thống duyệt.
+            {school
+              ? 'Bài mẫu xuất hiện sau khi giáo viên các trường đề xuất bài đã xuất bản và quản trị hệ thống duyệt.'
+              : 'Bài mẫu xuất hiện sau khi giáo viên đề xuất bài đã xuất bản của mình và quản trị hệ thống duyệt.'}
           </EmptyState>
         )
       ) : (
         <div>
           <ul aria-label="Bài mẫu" className="grid gap-4 dsvmd:grid-cols-2 dsvxl:grid-cols-3" aria-busy={list.isFetching}>
             {rows.map((item) => (
-              <SampleCard key={item.id} item={item} planLocked={planLocked} onPreview={() => setPreviewing(item)} onUse={() => setUsing(item)} />
+              <SampleCard
+                key={item.id}
+                item={item}
+                planLocked={planLocked}
+                onPreview={() => setPreviewing(item)}
+                onUse={school ? undefined : () => setUsing(item)}
+              />
             ))}
           </ul>
           <Pagination
@@ -228,9 +258,9 @@ export default function LessonLibraryPage() {
       {previewing && (
         <LibraryPreviewDialog
           title={`Xem trước bài mẫu: ${previewing.title ?? ''}`}
-          queryKey={queryKeys.lessonLibraryDetail(previewing.id)}
+          queryKey={school ? queryKeys.schoolLessonLibraryDetail(previewing.id) : queryKeys.lessonLibraryDetail(previewing.id)}
           load={() =>
-            lessonLibraryApi.get(previewing.id).then(({ data }) => ({
+            (school ? schoolLessonLibraryApi : lessonLibraryApi).get(previewing.id).then(({ data }) => ({
               lesson: data.lesson,
               quizzes: data.quizzes,
               authorName: data.item.authorName,
@@ -239,7 +269,7 @@ export default function LessonLibraryPage() {
           }
           onClose={() => setPreviewing(null)}
           footer={
-            <>
+            school ? undefined : (
               <Button
                 disabled={planLocked}
                 onClick={() => {
@@ -250,7 +280,7 @@ export default function LessonLibraryPage() {
                 <Icon name={planLocked ? 'lock' : 'copy'} size={16} />
                 Dùng cho lớp…
               </Button>
-            </>
+            )
           }
         />
       )}

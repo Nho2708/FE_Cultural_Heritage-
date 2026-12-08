@@ -121,6 +121,7 @@ describe('route guard theo ma trận phân quyền', () => {
       'Trường',
       'Gói đã mua',
       'Giáo viên',
+      'Thư viện bài mẫu',
     ]);
     expect(screen.getByRole('link', { name: /Mở trang khám phá di sản/ })).toHaveAttribute('target', '_blank');
     first.unmount();

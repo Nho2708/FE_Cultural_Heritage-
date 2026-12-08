@@ -9,7 +9,7 @@ import { renderApp, signInAs } from '../../test/renderApp';
 
 // Thư viện bài mẫu của giáo viên: nhãn chủ đề trên thẻ và bộ lọc chủ đề theo khối đang lọc (nằm trên URL).
 
-function api(items: LessonLibraryItem[], topicsByGrade: Record<number, unknown[]> = { 4: GRADE_FOUR_TOPICS }) {
+function api(items: LessonLibraryItem[], topicsByGrade: Record<number, unknown[]> = { 10: GRADE_FOUR_TOPICS }) {
   return mockApi((call) => {
     if (call.path === '/me') return envelope(200, { data: userOf('TEACHER') });
     if (call.path.startsWith('/teacher/lesson-library?')) return envelope(200, { data: { items, page: 1, pageSize: 20, totalItems: items.length, totalPages: 1 } });
@@ -27,7 +27,7 @@ describe('Thư viện bài mẫu — chủ đề chương trình', () => {
   it('thẻ bài hiện nhãn chủ đề; bài không có chủ đề thì không có dòng nhãn', async () => {
     signInAs('TEACHER');
     api([
-      libraryItemOf(1, { title: 'Hoàng thành Thăng Long', grade: 4, schoolLevel: 1, curriculumTopics: [topicRefOf(9)] }),
+      libraryItemOf(1, { title: 'Hoàng thành Thăng Long', grade: 10, schoolLevel: 3, curriculumTopics: [topicRefOf(9)] }),
       libraryItemOf(2, { title: 'Vịnh Hạ Long', curriculumTopics: [] }),
     ]);
     renderApp('/giao-vien/thu-vien-bai-mau');
@@ -46,13 +46,13 @@ describe('Thư viện bài mẫu — chủ đề chương trình', () => {
     await screen.findByRole('listitem', { name: 'Bài mẫu số 1' });
     expect(screen.queryByLabelText(/Chủ đề chương trình/)).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText('Khối'), '4');
-    const select = await screen.findByLabelText('Chủ đề chương trình (khối 4)');
+    await user.selectOptions(screen.getByLabelText('Khối'), '10');
+    const select = await screen.findByLabelText('Chủ đề chương trình (khối 10)');
     expect(within(select).getAllByRole('group')).toHaveLength(3);
     await user.selectOptions(select, 'Thăng Long - Hà Nội · 5 di sản');
 
     await waitFor(() => expect(lastList(calls)).toMatch(/topicId=9/));
-    expect(lastList(calls)).toMatch(/grade=4/);
+    expect(lastList(calls)).toMatch(/grade=10/);
     expect(router.state.location.search).toContain('chu-de=9');
 
     await user.selectOptions(screen.getByLabelText('Khối'), '7');
@@ -65,7 +65,7 @@ describe('Thư viện bài mẫu — chủ đề chương trình', () => {
     signInAs('TEACHER');
     api([]);
     const user = userEvent.setup();
-    const { router } = renderApp('/giao-vien/thu-vien-bai-mau?khoi=4&chu-de=9');
+    const { router } = renderApp('/giao-vien/thu-vien-bai-mau?khoi=10&chu-de=9');
 
     await screen.findByText(/Không tìm thấy kết quả phù hợp/);
     await user.click(screen.getByRole('button', { name: 'Bỏ bộ lọc' }));
