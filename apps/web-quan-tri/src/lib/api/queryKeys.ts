@@ -60,6 +60,9 @@ export const queryKeys = {
   lessonLibrary: ['teacher', 'lesson-library'] as const,
   lessonLibraryList: (filter: LessonLibraryFilter) => ['teacher', 'lesson-library', 'list', filter] as const,
   lessonLibraryDetail: (id: number) => ['teacher', 'lesson-library', 'detail', id] as const,
+  /** Thư viện bài mẫu của quản trị trường (chỉ đọc). */
+  schoolLessonLibraryList: (filter: LessonLibraryFilter) => ['org', 'lesson-library', 'list', filter] as const,
+  schoolLessonLibraryDetail: (id: number) => ['org', 'lesson-library', 'detail', id] as const,
 
   /** Ngân hàng câu hỏi của giáo viên: danh sách, số đếm các tab, bảng dạng câu theo cấp, chi tiết (làm mới cả nhóm sau khi ghi). */
   questions: ['teacher', 'questions'] as const,

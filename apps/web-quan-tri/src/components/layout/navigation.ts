@@ -35,12 +35,13 @@ const TEACHER: readonly NavSpec[] = [
   { screen: 'quizzes', label: 'Bài kiểm tra', icon: 'check' },
 ];
 
-/** Thanh bên /truong: Tổng quan · Trường · Gói đã mua · Giáo viên. */
+/** Thanh bên /truong: Tổng quan · Trường · Gói đã mua · Giáo viên · Thư viện bài mẫu. */
 const SCHOOL: readonly NavSpec[] = [
   { screen: 'schoolOverview', label: 'Tổng quan', icon: 'bar-chart' },
   { screen: 'schoolInfo', label: 'Trường', icon: 'building' },
   { screen: 'schoolSubscription', label: 'Gói đã mua', icon: 'star' },
   { screen: 'schoolTeachers', label: 'Giáo viên', icon: 'users' },
+  { screen: 'schoolLessonLibrary', label: 'Thư viện bài mẫu', icon: 'cards' },
 ];
 
 /** Thanh bên /quan-tri: Tổng quan · Trường · Di sản · Chủ đề chương trình · Bản dịch · Câu hỏi · Thư viện bài mẫu · Gói dịch vụ · Khách tham quan · Nhật ký. */

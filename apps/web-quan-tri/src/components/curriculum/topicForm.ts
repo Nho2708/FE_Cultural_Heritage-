@@ -44,10 +44,13 @@ export function topicValuesOf(topic: AdminCurriculumTopic): TopicValues {
   };
 }
 
+/** Chủ đề chương trình chỉ có ở cấp 2 và cấp 3: khối 6-12 (tiểu học không có chủ đề). */
+export const TOPIC_GRADES: readonly number[] = [6, 7, 8, 9, 10, 11, 12];
+
 function validateGrade(value: string): string | null {
   if (value.trim() === '') return MESSAGES.required('khối');
   const grade = Number(value);
-  return Number.isInteger(grade) && grade >= 1 && grade <= 12 ? null : MESSAGES.invalid('Khối', 'từ 1 đến 12');
+  return Number.isInteger(grade) && TOPIC_GRADES.includes(grade) ? null : MESSAGES.invalid('Khối', 'từ 6 đến 12');
 }
 
 function validateSortOrder(value: string): string | null {

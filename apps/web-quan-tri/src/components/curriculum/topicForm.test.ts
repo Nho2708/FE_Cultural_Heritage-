@@ -4,7 +4,7 @@ import { EMPTY_TOPIC, TOPIC_LIMITS, topicBody, topicValuesOf, validateTopic, typ
 
 const valid: TopicValues = {
   subject: 'Lịch sử và Địa lí',
-  grade: '4',
+  grade: '7',
   groupTitle: 'Đồng bằng Bắc Bộ',
   title: 'Thăng Long - Hà Nội',
   description: '',
@@ -22,7 +22,9 @@ describe('biểu mẫu chủ đề chương trình', () => {
     expect(validateTopic(valid)).toEqual({});
   });
 
-  it('khối ngoài 1-12, thứ tự không phải số nguyên, độ dài vượt cột, đường dẫn nguồn sai đều bị báo', () => {
+  it('khối ngoài 6-12 (tiểu học không có chủ đề), thứ tự không phải số nguyên, độ dài vượt cột, đường dẫn nguồn sai đều bị báo', () => {
+    for (const grade of ['1', '4', '5', '13']) expect(Object.keys(validateTopic({ ...valid, grade }))).toEqual(['grade']);
+    for (const grade of ['6', '9', '12']) expect(validateTopic({ ...valid, grade })).toEqual({});
     const errors = validateTopic({
       ...valid,
       grade: '13',
@@ -38,7 +40,7 @@ describe('biểu mẫu chủ đề chương trình', () => {
   it('thân gửi lên cắt khoảng trắng, đổi số, ô trống thành null', () => {
     expect(topicBody({ ...valid, subject: '  Lịch sử và Địa lí ', description: '   ', localProvince: true })).toEqual({
       subject: 'Lịch sử và Địa lí',
-      grade: 4,
+      grade: 7,
       groupTitle: 'Đồng bằng Bắc Bộ',
       title: 'Thăng Long - Hà Nội',
       description: null,
@@ -49,9 +51,9 @@ describe('biểu mẫu chủ đề chương trình', () => {
   });
 
   it('giá trị điền sẵn khi sửa lấy từ chủ đề', () => {
-    expect(topicValuesOf(adminTopicOf(9, { description: 'Mô tả.', sourceUrl: 'https://nguon.test', sortOrder: 4 }))).toEqual({
+    expect(topicValuesOf(adminTopicOf(9, { grade: 7, description: 'Mô tả.', sourceUrl: 'https://nguon.test', sortOrder: 4 }))).toEqual({
       subject: 'Lịch sử và Địa lí',
-      grade: '4',
+      grade: '7',
       groupTitle: 'Đồng bằng Bắc Bộ',
       title: 'Thăng Long - Hà Nội',
       description: 'Mô tả.',

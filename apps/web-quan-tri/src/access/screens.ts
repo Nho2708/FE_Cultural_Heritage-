@@ -1,4 +1,4 @@
-// Bảng màn hình và ma trận phân quyền của web quản trị (44 màn hình: xác thực và tài khoản, khu giáo viên, khu quản
+// Bảng màn hình và ma trận phân quyền của web quản trị (46 màn hình: xác thực và tài khoản, khu giáo viên, khu quản
 // trị trường, khu quản trị hệ thống; 12 hộp thoại không có URL). Đây là nguồn duy nhất cho route guard, thanh bên và
 // menu tài khoản. Tên màn hình bằng lời, khóa đặt theo nghĩa. Học sinh không dùng web quản trị (web học tập riêng).
 // Ẩn menu ở giao diện chỉ để tiện dùng; backend tự kiểm vai trò ở mọi endpoint.
@@ -94,6 +94,7 @@ export const SCREENS = [
   { key: 'schoolInfo', name: 'Thông tin trường', area: 'school', actors: ORG_ADMIN, path: '/truong/thong-tin' },
   { key: 'schoolSubscription', name: 'Gói đã mua', area: 'school', actors: ORG_ADMIN, path: '/truong/goi' },
   { key: 'schoolTeachers', name: 'Giáo viên của trường', area: 'school', actors: ORG_ADMIN, path: '/truong/giao-vien' },
+  { key: 'schoolLessonLibrary', name: 'Thư viện bài mẫu của trường', area: 'school', actors: ORG_ADMIN, path: '/truong/thu-vien-bai-mau' },
   // Quản trị trường mở để tạo giáo viên; quản trị hệ thống mở từ Chi tiết trường để tạo quản trị trường.
   { key: 'accountForm', name: 'Biểu mẫu tài khoản', area: 'school', actors: ['ORG_ADMIN', 'ADMIN'], path: null },
   { key: 'planPurchase', name: 'Chọn gói và thanh toán', area: 'school', actors: ORG_ADMIN, path: '/truong/chon-goi' },

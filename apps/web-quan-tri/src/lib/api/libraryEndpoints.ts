@@ -13,28 +13,35 @@ import type {
 import { apiRequest } from './client';
 
 // Endpoint của thư viện bài mẫu. Giáo viên: xem danh sách và xem trước các bài đã được duyệt của mọi trường, dùng một bài cho lớp của
-// mình (tạo bài Nháp mới, không tốn lượt AI). Quản trị hệ thống: duyệt, từ chối hoặc gỡ bài. Quản trị trường không dùng thư viện.
+// mình (tạo bài Nháp mới, không tốn lượt AI). Quản trị trường: xem danh sách và xem trước (chỉ đọc) để giới thiệu cho giáo viên của trường.
+// Quản trị hệ thống: duyệt, từ chối hoặc gỡ bài.
+
+const libraryQuery = (filter: LessonLibraryFilter) => ({
+  level: filter.level === '' ? undefined : filter.level,
+  grade: filter.grade === '' ? undefined : filter.grade,
+  heritageId: filter.heritageId === '' ? undefined : filter.heritageId,
+  topicId: filter.topicId === '' ? undefined : filter.topicId,
+  keyword: filter.keyword || undefined,
+  sort: filter.sort || undefined,
+  page: filter.page,
+  pageSize: filter.pageSize,
+});
 
 export const lessonLibraryApi = {
-  list: (filter: LessonLibraryFilter) =>
-    apiRequest<Paged<LessonLibraryItem>>('/teacher/lesson-library', {
-      query: {
-        level: filter.level === '' ? undefined : filter.level,
-        grade: filter.grade === '' ? undefined : filter.grade,
-        heritageId: filter.heritageId === '' ? undefined : filter.heritageId,
-        topicId: filter.topicId === '' ? undefined : filter.topicId,
-        keyword: filter.keyword || undefined,
-        sort: filter.sort || undefined,
-        page: filter.page,
-        pageSize: filter.pageSize,
-      },
-    }),
+  list: (filter: LessonLibraryFilter) => apiRequest<Paged<LessonLibraryItem>>('/teacher/lesson-library', { query: libraryQuery(filter) }),
 
   get: (lessonId: number) => apiRequest<LessonLibraryDetail>(`/teacher/lesson-library/${lessonId}`),
 
   /** Tạo bài Nháp mới ở lớp của giáo viên từ bài mẫu; cần gói hiệu lực. `includeQuizzes`: chép kèm các bài kiểm tra của bài mẫu. */
   use: (lessonId: number, body: UseLibraryLessonBody) =>
     apiRequest<DuplicateLessonResult>(`/teacher/lesson-library/${lessonId}/use`, { method: 'POST', body }),
+};
+
+/** Thư viện bài mẫu của quản trị trường: cùng danh sách và cùng bản xem trước với giáo viên, không có "Dùng cho lớp". */
+export const schoolLessonLibraryApi = {
+  list: (filter: LessonLibraryFilter) => apiRequest<Paged<LessonLibraryItem>>('/org/lesson-library', { query: libraryQuery(filter) }),
+
+  get: (lessonId: number) => apiRequest<LessonLibraryDetail>(`/org/lesson-library/${lessonId}`),
 };
 
 export const adminLessonLibraryApi = {

@@ -49,13 +49,13 @@ describe('Ngân hàng câu hỏi', () => {
     await screen.findByRole('table', { name: 'Câu hỏi trong ngân hàng' });
     await user.click(screen.getByRole('tab', { name: /Của tôi/ }));
     await user.selectOptions(await screen.findByLabelText('Dạng câu'), 'ghep-cap');
-    await user.selectOptions(screen.getByLabelText('Cấp phù hợp'), '1');
+    await user.selectOptions(screen.getByLabelText('Cấp phù hợp'), '2');
     await user.selectOptions(screen.getByLabelText('Độ khó'), 'kho');
     await user.selectOptions(screen.getByLabelText('Trạng thái'), 'bi-loai');
 
     await waitFor(() => {
       const path = lastList(calls);
-      for (const part of ['scope=MINE', 'questionType=MATCHING', 'level=1', 'difficultyLevel=HARD', 'status=REJECTED']) expect(path).toContain(part);
+      for (const part of ['scope=MINE', 'questionType=MATCHING', 'level=2', 'difficultyLevel=HARD', 'status=REJECTED']) expect(path).toContain(part);
     });
   });
 

@@ -5,13 +5,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { PATHS } from '../../access/screens';
 import { CurriculumTopicFormDialog } from '../../components/curriculum/CurriculumTopicFormDialog';
+import { TOPIC_GRADES } from '../../components/curriculum/topicForm';
 import { AreaPage, PageHeader } from '../../components/layout/PageHeader';
 import { adminCurriculumApi } from '../../lib/api/curriculumEndpoints';
 import { queryKeys } from '../../lib/api/queryKeys';
 import { slugMap, useListParams } from '../../lib/listParams';
 
 // Chủ đề chương trình — quản trị hệ thống. Bảng chủ đề của môn học theo Chương trình giáo dục phổ thông 2018 (khối, chủ đề lớn, nội dung, số di sản,
-// trạng thái), lọc theo khối và trạng thái. Thêm, sửa, ngừng dùng, dùng lại chủ đề (không xóa cứng); "Di sản" mở trang con quản lý di sản của chủ
+// trạng thái), lọc theo khối (6-12: hệ thống chỉ phục vụ cấp 2 và cấp 3) và trạng thái. Thêm, sửa, ngừng dùng, dùng lại chủ đề (không xóa cứng); "Di sản" mở trang con quản lý di sản của chủ
 // đề. Chủ đề ngừng dùng không hiện cho giáo viên nhưng vẫn giữ liên kết với di sản. Bộ lọc nằm trên URL.
 
 type StatusFilter = 'active' | 'inactive';
@@ -21,7 +22,7 @@ const STATUS_OPTIONS = [
   { value: 'dang-dung', label: 'Đang dùng' },
   { value: 'ngung-dung', label: 'Đã ngừng dùng' },
 ];
-const GRADE_OPTIONS = [{ value: '', label: 'Tất cả khối' }, ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `Khối ${i + 1}` }))];
+const GRADE_OPTIONS = [{ value: '', label: 'Tất cả khối' }, ...TOPIC_GRADES.map((g) => ({ value: String(g), label: `Khối ${g}` }))];
 
 type DialogState = { kind: 'form'; topic?: AdminCurriculumTopic } | null;
 
