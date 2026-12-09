@@ -1,6 +1,7 @@
 import { cn } from '@dsvhvn/dung-chung';
 import type { CountItem, DiscoveryHome, HeritageCard, HeritageType } from '@dsvhvn/dung-chung/api';
 import { ButtonLink, Icon, useRevealOnce, type IconName } from '@dsvhvn/dung-chung/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { pathOf } from '../access/screens';
 import { ListNotes } from '../components/ListNotes';
@@ -67,18 +68,75 @@ function SectionHeading({ title, subtitle, id }: { title: string; subtitle?: str
   );
 }
 
+const HERO_SLIDE_INTERVAL_MS = 3000;
+const HERO_MAX_SLIDES = 5;
+
 function Hero({ home }: { home: DiscoveryHome | undefined }) {
   const { user } = useAuth();
   const { language, t } = useI18n();
-  const lead = home?.featured[0];
+  const slides = useMemo(() => {
+    const featured = home?.featured ?? [];
+    const withImage = featured.filter((item) => Boolean(item.thumbnailUrl));
+    return (withImage.length > 0 ? withImage : featured).slice(0, HERO_MAX_SLIDES);
+  }, [home?.featured]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+
+  const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
+  const nextIndex = slides.length > 1 ? (safeIndex + 1) % slides.length : safeIndex;
+  const lead = slides[safeIndex];
   const detail = useQuietHeritageDetail(lead?.slug);
   const thumbnail = detail.data?.media.find((m) => m.isThumbnail) ?? detail.data?.media.find((m) => m.mediaType === 'IMAGE');
   const credit = thumbnail ? creditLine(thumbnail, t.common.photoCredit) : null;
   const total = home?.totalHeritages;
 
+  useEffect(() => {
+    const node = heroRef.current;
+    if (!node) return;
+    const pause = () => setPaused(true);
+    const resume = () => setPaused(false);
+    node.addEventListener('mouseenter', pause);
+    node.addEventListener('mouseleave', resume);
+    return () => {
+      node.removeEventListener('mouseenter', pause);
+      node.removeEventListener('mouseleave', resume);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1 || paused) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [slides.length, paused]);
+
   return (
-    <section aria-labelledby="tieu-de-trang-chu" className="relative flex min-h-[520px] items-end overflow-hidden bg-inverse-surface dsvmd:min-h-[600px]">
-      {lead && <Thumbnail url={lead.thumbnailUrl} width={1280} priority />}
+    <section
+      ref={heroRef}
+      aria-labelledby="tieu-de-trang-chu"
+      className="relative flex min-h-[520px] items-end overflow-hidden bg-inverse-surface dsvmd:min-h-[600px]"
+    >
+      {slides.map((slide, index) => {
+        const isActive = index === safeIndex;
+        const isNext = index === nextIndex;
+        // Chỉ tải trước ảnh đang hiện và ảnh kế tiếp (width 960) để tránh tải đồng loạt nhiều ảnh lớn từ Wikimedia gây chậm.
+        if (!isActive && !isNext) return null;
+        return (
+          <Thumbnail
+            key={slide.id}
+            url={slide.thumbnailUrl}
+            width={960}
+            priority
+            className={cn(
+              'transition-opacity duration-700 ease-in-out',
+              isActive ? 'opacity-100' : 'pointer-events-none opacity-0',
+            )}
+          />
+        );
+      })}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[440px] bg-gradient-to-b from-(--dsv-card-scrim-top) to-(--dsv-card-scrim-strong)" />
       <div className="dsv-content relative flex flex-col gap-4 pt-24 pb-14 text-on-image">
         <p className="type-label-kicker">{t.home.kicker}</p>
@@ -111,14 +169,38 @@ function Hero({ home }: { home: DiscoveryHome | undefined }) {
             {t.home.watchIntro}
           </Link>
         </div>
-        {lead && credit && (
-          <p className="type-label text-on-image-variant">
-            <Link to={heritagePath(lead.slug)} className="underline underline-offset-2">
-              {lead.name}
-            </Link>{' '}
-            — {credit}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {lead && credit ? (
+            <p className="type-label text-on-image-variant">
+              <Link to={heritagePath(lead.slug)} className="underline underline-offset-2">
+                {lead.name}
+              </Link>{' '}
+              — {credit}
+            </p>
+          ) : (
+            <span />
+          )}
+          {slides.length > 1 && (
+            <div className="flex items-center gap-2">
+              {slides.map((slide, index) => {
+                const active = index === safeIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    aria-label={slide.name}
+                    aria-pressed={active}
+                    onClick={() => setActiveIndex(index)}
+                    className={cn(
+                      'h-2 rounded-full transition-all duration-300',
+                      active ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80',
+                    )}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
