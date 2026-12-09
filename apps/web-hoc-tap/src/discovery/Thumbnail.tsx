@@ -11,14 +11,17 @@ interface ThumbnailProps {
   width?: number;
   /** Ảnh đầu trang (nhìn thấy ngay khi mở): tải ngay, không đợi cuộn tới. */
   priority?: boolean;
+  /** Cách co giãn ảnh trong khung: phủ kín (`cover`, mặc định) hoặc hiện trọn ảnh (`contain`). */
+  fit?: 'cover' | 'contain';
   className?: string;
+  onLoad?: () => void;
 }
 
 /**
  * Ảnh di sản phủ kín khung cha (khung cha phải `relative` và có kích thước). Thử bản thu nhỏ trước, lỗi thì thử ảnh gốc,
  * vẫn lỗi hoặc không có ảnh thì hiện nền giữ chỗ kèm icon.
  */
-export function Thumbnail({ url, alt = '', width = 500, priority = false, className }: ThumbnailProps) {
+export function Thumbnail({ url, alt = '', width = 500, priority = false, fit = 'cover', className, onLoad }: ThumbnailProps) {
   const original = safeUrl(url);
   const resized = displayImageUrl(url, width);
   const candidates = original ? [...new Set([resized, original])].filter((item): item is string => item !== null) : [];
@@ -41,8 +44,9 @@ export function Thumbnail({ url, alt = '', width = 500, priority = false, classN
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"
       referrerPolicy="no-referrer"
+      onLoad={onLoad}
       onError={() => setFailed({ url, count: count + 1 })}
-      className={cn('absolute inset-0 size-full object-cover', className)}
+      className={cn('absolute inset-0 size-full', fit === 'contain' ? 'object-contain' : 'object-cover', className)}
     />
   );
 }
