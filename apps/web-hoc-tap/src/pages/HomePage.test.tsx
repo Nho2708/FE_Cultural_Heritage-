@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { cardOf, detailOf, HUE, publicApi } from '../test/discoveryFixtures';
 import { envelope, mockApi, studentOf, studentServer } from '../test/fixtures';
 import { renderApp, signInAs } from '../test/renderApp';
@@ -146,5 +146,33 @@ describe('Trang chủ', () => {
     mockApi(withDetail(), publicApi({ '/public/home': () => envelope(200, { data: { featured: [cardOf()], totalHeritages: 1, byType: [], byRegion: [] } }) }));
     renderApp('/');
     expect(await screen.findByText('Thành phố Huế · Di sản thế giới (UNESCO) 1993')).toBeInTheDocument();
+  });
+
+  it('ảnh đầu trang tự động chuyển sang di sản nổi bật tiếp theo sau 3 giây và cho phép chọn ảnh bằng chấm chỉ báo', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      mockApi(withDetail(), publicApi());
+      renderApp('/');
+
+      const hero = (await screen.findByRole('heading', { level: 1, name: 'Khám phá di sản Việt Nam' })).closest('section')!;
+      const dots = await within(hero).findAllByRole('button');
+      expect(dots.length).toBeGreaterThan(1);
+      expect(dots[0]).toHaveAttribute('aria-pressed', 'true');
+      expect(dots[1]).toHaveAttribute('aria-pressed', 'false');
+
+      // Tự động chuyển sang slide tiếp theo sau 3 giây.
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(dots[1]).toHaveAttribute('aria-pressed', 'true');
+
+      // Chọn trực tiếp slide đầu tiên bằng chấm chỉ báo.
+      act(() => {
+        dots[0]!.click();
+      });
+      expect(dots[0]).toHaveAttribute('aria-pressed', 'true');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
