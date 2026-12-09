@@ -169,19 +169,19 @@ function Hero({ home }: { home: DiscoveryHome | undefined }) {
             {t.home.watchIntro}
           </Link>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           {lead && credit ? (
-            <p className="type-label text-on-image-variant">
+            <p className="min-w-0 flex-1 break-words type-label text-on-image-variant">
               <Link to={heritagePath(lead.slug)} className="underline underline-offset-2">
                 {lead.name}
               </Link>{' '}
               — {credit}
             </p>
           ) : (
-            <span />
+            <span className="flex-1" />
           )}
           {slides.length > 1 && (
-            <div className="flex items-center gap-1">
+            <div className="ml-auto flex shrink-0 items-center gap-1">
               {slides.map((slide, index) => {
                 const active = index === safeIndex;
                 return (
